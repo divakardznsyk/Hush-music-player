@@ -117,10 +117,14 @@ class PlaybackService : MediaSessionService() {
         override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) = saveQueue(key, p)
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = saveSpot(key, p)
         override fun onIsPlayingChanged(isPlaying: Boolean) { if (!isPlaying) saveSpot(key, p) }
+        override fun onShuffleModeEnabledChanged(on: Boolean) { prefs.edit().putBoolean("shuf$key", on).apply() }
+        override fun onRepeatModeChanged(mode: Int) { prefs.edit().putInt("rep$key", mode).apply() }
     }
 
     /** Puts the saved queue back, paused (not prepared, so it costs no battery until you press play). */
     private fun restore(key: String, p: Player) {
+        p.shuffleModeEnabled = prefs.getBoolean("shuf$key", false)
+        p.repeatMode = prefs.getInt("rep$key", if (key == "A") Player.REPEAT_MODE_OFF else Player.REPEAT_MODE_ALL)
         val ids = (prefs.getString("q$key", "") ?: "").split(',').filter { it.isNotEmpty() }
         if (ids.isEmpty()) return
         val idx = prefs.getInt("qi$key", 0)
